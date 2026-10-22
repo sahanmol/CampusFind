@@ -19,13 +19,9 @@ A modern, responsive full-stack **MERN** (MongoDB, Express, React 18, Node.js) w
 - **Mobile-Only Contact Validation**:
   - Requires a valid 10-digit mobile number for direct recovery coordination.
   - Direct **Call Reporter** button on item detail pages.
-- **Clickable Media Cards**:
-  - Clicking either the **photo** or the **title** on any item card navigates directly to full details.
 - **Resolved / Claimed State**:
   - Items marked as resolved display a prominent green **CLAIMED / RESOLVED** stamp overlay on images and badges on listing cards.
-- **IIT Patna Branding & Soft Pastel Theme**:
-  - Clean light pastel aesthetic (lavender, peach, soft mint, gentle borders).
-  - Integrated IIT Patna logo across navbar, footer, auth pages, and fallback cards.
+
 
 ---
 
