@@ -44,6 +44,7 @@ A modern, responsive full-stack **MERN** (MongoDB, Express, React 18, Node.js) w
 
 ## 📁 Project Directory Structure
 
+```text
 Lost-Found/
 ├── client/                         # React 18 Frontend (Vite)
 │   ├── public/
@@ -119,14 +120,17 @@ Lost-Found/
 ### 2. Backend Setup (`server/`)
 
 1. Open your terminal and move into the `server` directory:
+   ```bash
    cd server
- 
+   ```
 
 2. Install backend dependencies:
+   ```bash
    npm install
-  
+   ```
 
 3. Create or configure your `server/.env` file:
+   ```env
    PORT=5000
    MONGO_URI=mongodb://127.0.0.1:27017/lostfound
    CLIENT_URL=http://localhost:5173
@@ -141,12 +145,13 @@ Lost-Found/
    ```
 
 4. Start the backend server:
+   ```bash
    # Development mode with hot-reload:
    npm run dev
 
    # Standard start:
    npm start
-  
+   ```
    The backend API will run at **http://localhost:5000**.
 
 ---
@@ -154,34 +159,31 @@ Lost-Found/
 ### 3. Frontend Setup (`client/`)
 
 1. Open a new terminal window and navigate into `client`:
+   ```bash
    cd client
-
+   ```
 
 2. Install frontend dependencies:
+   ```bash
    npm install
-   
+   ```
 
 3. Configure your `client/.env` file:
+   ```env
    VITE_API_URL=http://localhost:5000/api
+   ```
 
 4. Launch the Vite development server:
+   ```bash
    npm run dev
-
+   ```
    Open **http://localhost:5173** in your browser.
 
 ---
-
-
-
-
-
 
 ## 🔒 Security & Rules Summary
 
 1. **Password Encryption**: Passwords are automatically hashed with salted `bcryptjs` before being stored in MongoDB.
 2. **Authorization Guards**: Edit and delete operations strictly verify `req.user._id === item.user._id` on the server before mutating data.
 3. **File Filter**: Uploads are restricted to image formats (`.jpg, .jpeg, .png, .webp`) with a 5MB maximum limit.
-4. **Input Sanitization**: Contact information strictly validates mobile numbers (10 digits) and denies email format inputs to keep communication direct and spam-free.
-
----
-
+4. **Input Sanitization**: Contact information strictly validates mobile numbers (10 digits) to keep communication direct and spam-free.
