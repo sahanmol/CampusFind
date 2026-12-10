@@ -45,14 +45,14 @@ const itemSchema = new mongoose.Schema(
           if (!v) return false;
           // Reject if email address is provided
           if (/@/.test(v)) return false;
-          // Require at least 10 digits for mobile number
+          // Require 10 to 15 digits for mobile number
           const digits = v.replace(/\D/g, '');
           return digits.length >= 10 && digits.length <= 15;
         },
         message: props =>
           /@/.test(props.value)
             ? 'Only mobile number is allowed. Email address is not accepted.'
-            : 'Please provide a valid 10-digit mobile number.'
+            : 'Please provide a valid mobile number (10–15 digits).'
       }
     },
     imageUrl: {

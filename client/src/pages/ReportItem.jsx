@@ -50,7 +50,7 @@ const ReportItem = () => {
     } else {
       const digits = formData.contact.replace(/\D/g, '');
       if (digits.length < 10 || digits.length > 15) {
-        errs.contact = 'Please enter a valid 10-digit mobile number';
+        errs.contact = 'Please enter a valid mobile number (10–15 digits)';
       }
     }
 
@@ -87,10 +87,10 @@ const ReportItem = () => {
           navigate(`/items/${res.data._id}`);
         }, 1200);
       } else {
-        throw new Error('Unexpected response format from server');
+        throw new Error('Unable to submit your report right now. Please try again.');
       }
     } catch (err) {
-      setServerError(err.response?.data?.message || err.message || 'Failed to submit report. Please check server.');
+      setServerError(err.response?.data?.message || err.message || 'Failed to submit report. Please try again in a moment.');
     } finally {
       setSubmitting(false);
     }

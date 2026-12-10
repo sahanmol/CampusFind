@@ -1,10 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Calendar, ArrowUpRight, CheckCircle2 } from 'lucide-react';
-
-const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=600&q=80';
+import { MapPin, Calendar, ArrowUpRight, CheckCircle2, ImageOff } from 'lucide-react';
 
 const ItemCard = ({ item }) => {
+  const [imgError, setImgError] = useState(false);
   const {
     _id,
     title,
@@ -27,12 +26,14 @@ const ItemCard = ({ item }) => {
       })
     : 'Recently';
 
+  const hasImage = Boolean(item.imageUrl?.trim()) && !imgError;
+
   return (
     <article
       className="item-card"
       style={{
         border: isResolved ? '1.5px solid rgba(28, 127, 70, 0.35)' : '1px solid var(--border)',
-        boxShadow: isResolved ? '0 8px 24px rgba(28, 127, 70, 0.08)' : 'var(--shadow)'
+        boxShadow: isResolved ? '0 4px 14px rgba(28, 127, 70, 0.08)' : 'var(--shadow)'
       }}
     >
       {/* Top Media Area - Clickable to View Details */}
@@ -40,28 +41,32 @@ const ItemCard = ({ item }) => {
         to={`/items/${_id}`}
         className="card-image-wrap"
         style={{
-          display: 'block',
+          display: 'flex',
           position: 'relative',
           cursor: 'pointer',
           textDecoration: 'none',
-          background: imageUrl?.trim() ? 'var(--surface-lavender)' : 'linear-gradient(135deg, rgba(231, 221, 245, 0.7), rgba(245, 216, 203, 0.5))'
+          background: hasImage ? 'var(--surface-lavender)' : '#F1F2F6'
         }}
         title={`Click to view details for ${title}`}
       >
-        <img
-          src={imageUrl?.trim() || FALLBACK_IMAGE}
-          alt={title}
-          className="card-img"
-          loading="lazy"
-          style={{
-            filter: isResolved ? 'grayscale(30%) brightness(0.92)' : 'none',
-            transition: 'var(--transition)'
-          }}
-          onError={(e) => {
-            e.target.onerror = null;
-            e.target.src = FALLBACK_IMAGE;
-          }}
-        />
+        {hasImage ? (
+          <img
+            src={imageUrl}
+            alt={title}
+            className="card-img"
+            loading="lazy"
+            style={{
+              filter: isResolved ? 'grayscale(30%) brightness(0.92)' : 'none',
+              transition: 'var(--transition)'
+            }}
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem', color: 'var(--text-muted)' }}>
+            <ImageOff size={28} strokeWidth={1.6} />
+            <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>No Photo Uploaded</span>
+          </div>
+        )}
 
         {/* Type Badge */}
         <div className="card-badge-pos" style={{ zIndex: 4 }}>

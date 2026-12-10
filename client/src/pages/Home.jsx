@@ -23,7 +23,7 @@ const Home = () => {
       });
       setItems(res.data || []);
     } catch (err) {
-      setError('Could not load recent items. Please check if the server is running.');
+      setError('Unable to load recent items right now. Please try again in a moment.');
     } finally {
       setLoading(false);
     }
@@ -52,12 +52,11 @@ const Home = () => {
             </div>
 
             <h1 className="hero-title">
-              Lost something? <span>Find it back.</span>
+              Lost something? <span>Find it faster.</span>
             </h1>
 
             <p className="hero-desc">
-              A trusted, student-driven space to report misplaced gear, discover found belongings,
-              and connect securely across our college campus.
+              Report lost items, check recently found belongings, and contact the reporter directly across campus.
             </p>
 
             {/* Hero Search Bar */}
@@ -91,7 +90,7 @@ const Home = () => {
           <div>
             <h2 className="section-title">Recently Reported</h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>
-              Latest updates from libraries, classrooms, cafeterias, and dorms.
+              Latest updates from classrooms, libraries, hostels, and common areas.
             </p>
           </div>
 

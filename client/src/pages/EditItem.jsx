@@ -81,7 +81,7 @@ const EditItem = () => {
     } else {
       const digits = formData.contact.replace(/\D/g, '');
       if (digits.length < 10 || digits.length > 15) {
-        errs.contact = 'Please enter a valid 10-digit mobile number';
+        errs.contact = 'Please enter a valid mobile number (10–15 digits)';
       }
     }
 

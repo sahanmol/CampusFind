@@ -1,12 +1,15 @@
 import mongoose from 'mongoose';
 import Item from '../models/Item.js';
 
-// @desc    Get all items with search, filters, and sorting
+// Escape special regex characters so user input cannot break or slow down RegExp
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// @desc    Get all items with search, filters, sorting, and pagination
 // @route   GET /api/items
 // @access  Public
 export const getItems = async (req, res, next) => {
   try {
-    const { search, type, category, location, status, sort } = req.query;
+    const { search, type, category, location, status, sort, page, limit } = req.query;
 
     const query = {};
 
@@ -26,13 +29,13 @@ export const getItems = async (req, res, next) => {
     }
 
     // Filter by location
-    if (location) {
-      query.location = { $regex: location, $options: 'i' };
+    if (location && location.trim()) {
+      query.location = { $regex: escapeRegex(location.trim()), $options: 'i' };
     }
 
-    // Search query across title, description, or location
+    // Search query across title, description, location, or category
     if (search && search.trim()) {
-      const searchRegex = new RegExp(search.trim(), 'i');
+      const searchRegex = new RegExp(escapeRegex(search.trim()), 'i');
       query.$or = [
         { title: searchRegex },
         { description: searchRegex },
@@ -47,11 +50,27 @@ export const getItems = async (req, res, next) => {
       sortOption = { createdAt: 1 };
     }
 
-    const items = await Item.find(query).sort(sortOption).populate('user', 'name email');
+    // Pagination (defaults to page 1, limit 12; capped at 50)
+    const parsedPage = Math.max(1, parseInt(page, 10) || 1);
+    const parsedLimit = Math.min(50, Math.max(1, parseInt(limit, 10) || 12));
+    const skip = (parsedPage - 1) * parsedLimit;
+
+    const [items, total] = await Promise.all([
+      Item.find(query)
+        .sort(sortOption)
+        .skip(skip)
+        .limit(parsedLimit)
+        .populate('user', 'name email'),
+      Item.countDocuments(query)
+    ]);
 
     res.status(200).json({
       success: true,
       count: items.length,
+      total,
+      page: parsedPage,
+      limit: parsedLimit,
+      totalPages: Math.ceil(total / parsedLimit) || 1,
       data: items
     });
   } catch (error) {
@@ -118,7 +137,7 @@ export const createItem = async (req, res, next) => {
     const contactDigits = contact.replace(/\D/g, '');
     if (contactDigits.length < 10 || contactDigits.length > 15) {
       res.status(400);
-      throw new Error('Please provide a valid 10-digit mobile number.');
+      throw new Error('Please provide a valid mobile number (10–15 digits).');
     }
 
     const newItem = await Item.create({
@@ -190,7 +209,7 @@ export const updateItem = async (req, res, next) => {
       const contactDigits = req.body.contact.replace(/\D/g, '');
       if (contactDigits.length < 10 || contactDigits.length > 15) {
         res.status(400);
-        throw new Error('Please provide a valid 10-digit mobile number.');
+        throw new Error('Please provide a valid mobile number (10–15 digits).');
       }
     }
 

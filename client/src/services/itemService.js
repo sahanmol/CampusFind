@@ -7,7 +7,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json'
   },
-  timeout: 10000
+  timeout: 45000
 });
 
 // Attach Authorization Bearer token to all outgoing requests if logged in

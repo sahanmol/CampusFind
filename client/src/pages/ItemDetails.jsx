@@ -14,12 +14,11 @@ import {
   AlertCircle,
   RefreshCw,
   UserCheck,
-  X
+  X,
+  ImageOff
 } from 'lucide-react';
 import itemService from '../services/itemService';
 import { useAuth } from '../context/AuthContext';
-
-const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=800&q=80';
 
 const ItemDetails = () => {
   const { id } = useParams();
@@ -29,6 +28,7 @@ const ItemDetails = () => {
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [imgError, setImgError] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
@@ -37,6 +37,7 @@ const ItemDetails = () => {
     try {
       setLoading(true);
       setError(null);
+      setImgError(false);
       const res = await itemService.getItemById(id);
       setItem(res.data);
     } catch (err) {
@@ -157,19 +158,23 @@ const ItemDetails = () => {
       {/* Main Details Layout */}
       <div className="details-layout">
         {/* Left: Item Image */}
-        <div className="details-image-box" style={{ position: 'relative' }}>
-          <img
-            src={item.imageUrl?.trim() || FALLBACK_IMAGE}
-            alt={item.title}
-            style={{
-              filter: isResolved ? 'grayscale(30%) brightness(0.92)' : 'none',
-              transition: 'var(--transition)'
-            }}
-            onError={(e) => {
-              e.target.onerror = null;
-              e.target.src = FALLBACK_IMAGE;
-            }}
-          />
+        <div className="details-image-box" style={{ position: 'relative', background: item.imageUrl?.trim() && !imgError ? 'var(--surface-lavender)' : '#F1F2F6' }}>
+          {item.imageUrl?.trim() && !imgError ? (
+            <img
+              src={item.imageUrl}
+              alt={item.title}
+              style={{
+                filter: isResolved ? 'grayscale(30%) brightness(0.92)' : 'none',
+                transition: 'var(--transition)'
+              }}
+              onError={() => setImgError(true)}
+            />
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem', color: 'var(--text-muted)' }}>
+              <ImageOff size={40} strokeWidth={1.5} />
+              <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>No Photo Uploaded</span>
+            </div>
+          )}
 
           {/* Resolved Stamp Badge */}
           {isResolved && (
@@ -218,9 +223,9 @@ const ItemDetails = () => {
             >
               <CheckCircle2 size={24} style={{ flexShrink: 0 }} />
               <div>
-                <div>Case Resolved & Belonging Claimed!</div>
+                <div>Marked as Resolved</div>
                 <div style={{ fontSize: '0.8rem', fontWeight: 400, opacity: 0.9 }}>
-                  This item has been successfully recovered and closed by the original reporter.
+                  This item has been recovered and closed by the reporter.
                 </div>
               </div>
             </div>
@@ -345,7 +350,7 @@ const ItemDetails = () => {
           <div
             style={{
               background: 'var(--surface)',
-              borderRadius: '24px',
+              borderRadius: 'var(--radius-lg)',
               padding: '2rem',
               maxWidth: '440px',
               width: '100%',

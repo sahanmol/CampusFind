@@ -5,7 +5,7 @@ import User from '../models/User.js';
 const generateToken = (id) => {
   return jwt.sign(
     { id },
-    process.env.JWT_SECRET || 'campus_find_super_secret_jwt_key_2026_xyz',
+    process.env.JWT_SECRET,
     { expiresIn: '30d' }
   );
 };

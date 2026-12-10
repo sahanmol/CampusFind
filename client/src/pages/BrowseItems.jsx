@@ -25,14 +25,19 @@ const BrowseItems = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Filters
+  // Filters & Pagination
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [typeFilter, setTypeFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('All Categories');
   const [statusFilter, setStatusFilter] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
 
-  const fetchItems = async () => {
+  const ITEMS_PER_PAGE = 12;
+
+  const fetchItems = async (targetPage = page) => {
     try {
       setLoading(true);
       setError(null);
@@ -42,33 +47,46 @@ const BrowseItems = () => {
         type: typeFilter === 'all' ? undefined : typeFilter,
         category: categoryFilter === 'All Categories' ? undefined : categoryFilter,
         status: statusFilter === 'all' ? undefined : statusFilter,
-        sort: sortBy
+        sort: sortBy,
+        page: targetPage,
+        limit: ITEMS_PER_PAGE
       };
 
       const res = await itemService.getItems(params);
       setItems(res.data || []);
+      setTotalPages(res.totalPages || 1);
+      setTotalItems(res.total ?? (res.data ? res.data.length : 0));
     } catch (err) {
-      setError('Failed to fetch items from the server.');
+      setError('Unable to load items right now. Please try again in a moment.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchItems();
-  }, [typeFilter, categoryFilter, statusFilter, sortBy]);
+    fetchItems(page);
+  }, [typeFilter, categoryFilter, statusFilter, sortBy, page]);
+
+  const handleFilterChange = (setter) => (value) => {
+    setter(value);
+    setPage(1);
+  };
 
   const handleSearchSubmit = () => {
     setSearchParams(searchQuery ? { search: searchQuery } : {});
-    fetchItems();
+    if (page !== 1) {
+      setPage(1);
+    } else {
+      fetchItems(1);
+    }
   };
 
   const handleClearSearch = () => {
     setSearchQuery('');
     setSearchParams({});
-    // Trigger immediate reload
+    setPage(1);
     setTimeout(() => {
-      fetchItems();
+      fetchItems(1);
     }, 50);
   };
 
@@ -112,19 +130,19 @@ const BrowseItems = () => {
         <div className="filter-tabs">
           <button
             className={`filter-tab ${typeFilter === 'all' ? 'active' : ''}`}
-            onClick={() => setTypeFilter('all')}
+            onClick={() => handleFilterChange(setTypeFilter)('all')}
           >
             All Reports
           </button>
           <button
             className={`filter-tab ${typeFilter === 'lost' ? 'active' : ''}`}
-            onClick={() => setTypeFilter('lost')}
+            onClick={() => handleFilterChange(setTypeFilter)('lost')}
           >
             Lost Only
           </button>
           <button
             className={`filter-tab ${typeFilter === 'found' ? 'active' : ''}`}
-            onClick={() => setTypeFilter('found')}
+            onClick={() => handleFilterChange(setTypeFilter)('found')}
           >
             Found Only
           </button>
@@ -137,7 +155,7 @@ const BrowseItems = () => {
             className="form-select"
             style={{ width: 'auto', padding: '0.55rem 1rem', fontSize: '0.88rem' }}
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
+            onChange={(e) => handleFilterChange(setCategoryFilter)(e.target.value)}
             aria-label="Filter by category"
           >
             {CATEGORIES.map(cat => (
@@ -150,7 +168,7 @@ const BrowseItems = () => {
             className="form-select"
             style={{ width: 'auto', padding: '0.55rem 1rem', fontSize: '0.88rem' }}
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => handleFilterChange(setStatusFilter)(e.target.value)}
             aria-label="Filter by status"
           >
             <option value="all">All Statuses</option>
@@ -163,7 +181,7 @@ const BrowseItems = () => {
             className="form-select"
             style={{ width: 'auto', padding: '0.55rem 1rem', fontSize: '0.88rem' }}
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
+            onChange={(e) => handleFilterChange(setSortBy)(e.target.value)}
             aria-label="Sort reports"
           >
             <option value="newest">Newest First</option>
@@ -193,14 +211,45 @@ const BrowseItems = () => {
       {/* Items List */}
       {!loading && !error && items.length > 0 && (
         <>
-          <div style={{ marginBottom: '1rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            Showing <strong>{items.length}</strong> {items.length === 1 ? 'item' : 'items'}
+          <div style={{ marginBottom: '1rem', color: 'var(--text-muted)', fontSize: '0.9rem', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <span>
+              Showing <strong>{items.length}</strong> of <strong>{totalItems}</strong> {totalItems === 1 ? 'item' : 'items'}
+            </span>
+            {totalPages > 1 && (
+              <span>
+                Page <strong>{page}</strong> of <strong>{totalPages}</strong>
+              </span>
+            )}
           </div>
           <div className="cards-grid">
             {items.map((item) => (
               <ItemCard key={item._id} item={item} />
             ))}
           </div>
+
+          {totalPages > 1 && (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.75rem', marginTop: '2.5rem' }}>
+              <button
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="btn btn-secondary"
+                style={{ opacity: page === 1 ? 0.5 : 1, cursor: page === 1 ? 'not-allowed' : 'pointer' }}
+              >
+                Previous
+              </button>
+              <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-muted)', padding: '0 0.5rem' }}>
+                {page} / {totalPages}
+              </span>
+              <button
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="btn btn-secondary"
+                style={{ opacity: page === totalPages ? 0.5 : 1, cursor: page === totalPages ? 'not-allowed' : 'pointer' }}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </>
       )}
 
@@ -218,9 +267,11 @@ const BrowseItems = () => {
             <button
               onClick={() => {
                 setSearchQuery('');
+                setSearchParams({});
                 setTypeFilter('all');
                 setCategoryFilter('All Categories');
                 setStatusFilter('all');
+                setPage(1);
               }}
               className="btn btn-secondary"
             >

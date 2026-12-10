@@ -1,6 +1,8 @@
 import express from 'express';
 import multer from 'multer';
 import cloudinary from '../config/cloudinary.js';
+import { protect } from '../middleware/authMiddleware.js';
+import { uploadLimiter } from '../middleware/rateLimitMiddleware.js';
 
 const router = express.Router();
 
@@ -25,8 +27,8 @@ const upload = multer({
 
 // @desc    Upload image strictly to Cloudinary
 // @route   POST /api/upload
-// @access  Public
-router.post('/', (req, res, next) => {
+// @access  Private
+router.post('/', protect, uploadLimiter, (req, res, next) => {
   upload.single('image')(req, res, async (err) => {
     if (err instanceof multer.MulterError) {
       if (err.code === 'LIMIT_FILE_SIZE') {
