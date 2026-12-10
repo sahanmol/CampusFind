@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Sparkles, PlusCircle, Compass, ArrowRight, AlertCircle, RefreshCw } from 'lucide-react';
+import { PlusCircle, Compass, ArrowRight, AlertCircle, RefreshCw } from 'lucide-react';
 import SearchBar from '../components/SearchBar';
 import ItemCard from '../components/ItemCard';
 import itemService from '../services/itemService';
@@ -48,7 +48,6 @@ const Home = () => {
         <div className="container">
           <div className="hero-card">
             <div className="hero-pill">
-              <Sparkles size={16} style={{ color: 'var(--lavender)' }} />
               <span>Campus Lost & Found Network</span>
             </div>
 
