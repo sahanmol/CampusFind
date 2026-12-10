@@ -156,11 +156,11 @@ const ItemCard = ({ item }) => {
       <div className="card-footer">
         <Link
           to={`/items/${_id}`}
-          className={`btn ${isResolved ? 'btn-secondary' : 'btn-secondary'}`}
-          style={{ width: '100%', padding: '0.65rem 1rem' }}
+          className="btn btn-secondary"
+          style={{ width: '100%', padding: '0.5rem 0.85rem', fontSize: '0.85rem' }}
         >
           <span>{isResolved ? 'View Resolution Details' : 'View Details'}</span>
-          <ArrowUpRight size={17} />
+          <ArrowUpRight size={15} />
         </Link>
       </div>
     </article>
